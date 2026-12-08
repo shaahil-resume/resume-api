@@ -5,7 +5,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
-import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 
@@ -31,19 +31,29 @@ public class ChatClientAnswerStreamer implements AnswerStreamer {
     @Override
     public Flux<String> stream(String systemMessage, String userMessage, Consumer<TokenUsage> usageSink) {
         AiProperties.Chat chat = properties.chat();
-        ChatOptions.Builder<?> options = ChatOptions.builder()
-                .temperature(chat.temperature())
-                .maxTokens(chat.maxTokens());
         return chatClient.prompt()
                 .system(systemMessage)
                 .user(userMessage)
-                .options(options)
+                .options(options(chat))
                 .stream()
                 .chatResponse()
                 .mapNotNull(response -> {
                     reportUsage(response, usageSink);
                     return text(response);
                 });
+    }
+
+    /**
+     * Reasoning models (gpt-6-luna) reject max_tokens and only accept a temperature when reasoning is off,
+     * so when a reasoning effort is configured we send max_completion_tokens and that effort. With none set,
+     * the request is the same as before (max_tokens, no reasoning field), which is what gpt-4o-mini expects.
+     */
+    static OpenAiChatOptions.Builder options(AiProperties.Chat chat) {
+        OpenAiChatOptions.Builder options = OpenAiChatOptions.builder().temperature(chat.temperature());
+        if (chat.reasoningEffort() == null) {
+            return options.maxTokens(chat.maxTokens());
+        }
+        return options.maxCompletionTokens(chat.maxTokens()).reasoningEffort(chat.reasoningEffort());
     }
 
     /** With stream usage on, the provider sends one last chunk with no text and the token counts. */

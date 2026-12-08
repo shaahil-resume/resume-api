@@ -10,6 +10,8 @@ ai:
   retrieval:
     floor: 0.10
     threshold: 0.10
+  chat:
+    reasoning-effort: none # gpt-6-luna reasons by default; none keeps temperature valid and the whole budget for the answer. Remove for gpt-4o-mini.
   limits:
     per-minute: 10
     per-hour: 60
@@ -17,9 +19,9 @@ ai:
 
 
 analytics:
-  pricing: # US dollars per 1M tokens; gpt-4o-mini list prices, update when the chat model changes.
-    input-per-million-tokens: 0.15
-    output-per-million-tokens: 0.60
+  pricing: # US dollars per 1M tokens; gpt-6-luna list prices (gpt-4o-mini was 0.15 / 0.60), update when the chat model changes.
+    input-per-million-tokens: 0.10
+    output-per-million-tokens: 0.50
 
 clients:
   postman:
@@ -41,7 +43,7 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY}
       chat:
-        model: gpt-4o-mini
+        model: gpt-6-luna
         stream-usage: true # Adds a final stream chunk with token counts, used for cost tracking.
       embedding:
         model: text-embedding-3-small

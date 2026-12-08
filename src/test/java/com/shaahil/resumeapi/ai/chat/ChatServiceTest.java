@@ -233,7 +233,7 @@ class ChatServiceTest {
             assertThat(event.chunksKept()).isEqualTo(1);
             assertThat(event.retries()).isZero();
             assertThat(event.latencyMs()).isNotNegative();
-            assertThat(event.promptVersion()).isEqualTo("v5");
+            assertThat(event.promptVersion()).isEqualTo("v6");
             assertThat(event.promptTokens()).isNull();
             assertThat(event.completionTokens()).isNull();
         });
@@ -410,7 +410,7 @@ class ChatServiceTest {
     }
 
     private static AiProperties.Chat fastChat(int maxRetries, Duration timeout) {
-        return new AiProperties.Chat(0.2, 500, 10, timeout, maxRetries, Duration.ofMillis(1));
+        return new AiProperties.Chat(0.2, 500, 10, timeout, maxRetries, Duration.ofMillis(1), null);
     }
 
     private static ChatService service(SearchOutcome outcome, AnswerStreamer streamer) {
