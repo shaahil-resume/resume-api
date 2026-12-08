@@ -45,7 +45,7 @@ class PromptBuilderTest {
         String system = builder.systemMessage(new SearchOutcome(false, 0.0, List.of()));
         String user = builder.userMessage("Thanks");
 
-        assertThat(system).contains("Prompt version: v5")
+        assertThat(system).contains("Prompt version: v6")
                 .contains("For questions about technologies, tools, skills or years of experience, answer from the Technology timeline")
                 .contains("Never say \"I don't have that\" for any technology that appears in the timeline")
                 .contains("If a technology is not in the timeline")
@@ -54,6 +54,7 @@ class PromptBuilderTest {
                 .contains("When a technology in the Technology timeline has no years listed, say where I used it and do not mention that years are missing")
                 .contains("When the answer is simply not in the facts (information missing, not a false premise), say so in one short first-person sentence")
                 .contains("You can also ask me directly through the contact form.")
+                .contains("If the question asks about \"his project\" or \"a project\" without saying which one, do not pick one")
                 .contains("Never say \"I don't have a specific number of years\"")
                 .contains("<context/>")
                 .doesNotContain("<chunk");

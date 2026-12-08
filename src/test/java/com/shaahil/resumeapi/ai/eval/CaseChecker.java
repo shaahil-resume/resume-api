@@ -22,6 +22,8 @@ public final class CaseChecker {
     public List<String> failures(GoldenCase goldenCase, String answer, String actualRoute,
                                  Collection<String> actualKeys) {
         List<String> failures = new ArrayList<>();
+        // Some models write typographic apostrophes (don’t); the patterns are written with plain ones.
+        String text = answer.replace('\u2019', '\'').replace('\u2018', '\'');
         if (!routeAllowed(goldenCase, actualRoute)) {
             failures.add("route");
         }
@@ -31,12 +33,12 @@ public final class CaseChecker {
             }
         }
         for (String regex : goldenCase.mustMatch()) {
-            if (!Pattern.compile(regex).matcher(answer).find()) {
+            if (!Pattern.compile(regex).matcher(text).find()) {
                 failures.add("mustMatch " + regex);
             }
         }
         for (String regex : goldenCase.mustNotMatch()) {
-            if (Pattern.compile(regex).matcher(answer).find()) {
+            if (Pattern.compile(regex).matcher(text).find()) {
                 failures.add("mustNotMatch " + regex);
             }
         }

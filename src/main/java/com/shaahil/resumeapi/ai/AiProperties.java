@@ -3,13 +3,16 @@ package com.shaahil.resumeapi.ai;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
 @ConfigurationProperties(prefix = "ai")
 public record AiProperties(Retrieval retrieval, Chat chat, Prompt prompt) {
 
     public AiProperties {
         retrieval = retrieval == null ? new Retrieval(null, null, null, null) : retrieval;
-        chat = chat == null ? new Chat(null, null, null, null, null, null) : chat;
+        chat = chat == null ? new Chat(null, null, null, null, null, null, null) : chat;
         prompt = prompt == null ? new Prompt(null) : prompt;
     }
 
@@ -37,8 +40,16 @@ public record AiProperties(Retrieval retrieval, Chat chat, Prompt prompt) {
         }
     }
 
+    /**
+     * Answer settings. {@code reasoningEffort} is for reasoning models such as gpt-6-luna: when it is set,
+     * the request sends max_completion_tokens and reasoning_effort instead of max_tokens. Leave it unset
+     * for models that do not reason (gpt-4o-mini). {@code maxTokens} is the answer budget either way.
+     */
     public record Chat(Double temperature, Integer maxTokens, Integer turnCap,
-                       Duration timeout, Integer maxRetries, Duration retryBackoff) {
+                       Duration timeout, Integer maxRetries, Duration retryBackoff,
+                       String reasoningEffort) {
+
+        private static final Set<String> REASONING_EFFORTS = Set.of("none", "low", "medium", "high", "xhigh");
 
         public Chat {
             temperature = temperature == null ? 0.2 : temperature;
@@ -47,6 +58,8 @@ public record AiProperties(Retrieval retrieval, Chat chat, Prompt prompt) {
             timeout = timeout == null ? Duration.ofSeconds(15) : timeout;
             maxRetries = maxRetries == null ? 2 : maxRetries;
             retryBackoff = retryBackoff == null ? Duration.ofMillis(300) : retryBackoff;
+            reasoningEffort = reasoningEffort == null || reasoningEffort.isBlank()
+                    ? null : reasoningEffort.trim().toLowerCase(Locale.ROOT);
 
             requireFraction("ai.chat.temperature", temperature);
             if (maxTokens < 1) {
@@ -64,13 +77,17 @@ public record AiProperties(Retrieval retrieval, Chat chat, Prompt prompt) {
             if (retryBackoff.isNegative()) {
                 throw new IllegalArgumentException("ai.chat.retryBackoff must not be negative: " + retryBackoff);
             }
+            if (reasoningEffort != null && !REASONING_EFFORTS.contains(reasoningEffort)) {
+                throw new IllegalArgumentException("ai.chat.reasoningEffort must be one of "
+                        + new TreeSet<>(REASONING_EFFORTS) + " or unset: " + reasoningEffort);
+            }
         }
     }
 
     public record Prompt(String version) {
 
         public Prompt {
-            version = version == null || version.isBlank() ? "v5" : version;
+            version = version == null || version.isBlank() ? "v6" : version;
         }
     }
 

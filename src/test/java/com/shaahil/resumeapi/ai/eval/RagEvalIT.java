@@ -208,6 +208,7 @@ class RagEvalIT extends PostgresTestContainerConfig {
         pin.put("embeddingModel", environment.getProperty("spring.ai.openai.embedding.model", "unknown"));
         pin.put("temperature", chat.temperature());
         pin.put("maxTokens", chat.maxTokens());
+        pin.put("reasoningEffort", chat.reasoningEffort() == null ? "unset" : chat.reasoningEffort());
         pin.put("floor", retrieval.floor());
         pin.put("threshold", retrieval.threshold());
         pin.put("topK", retrieval.topK());
