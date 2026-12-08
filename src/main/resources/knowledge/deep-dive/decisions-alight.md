@@ -10,6 +10,10 @@ skills:
   - Spring
   - React.js
 docVersion: 1
+followUps:
+  - "Why did you choose React for the Wicket screens?"
+  - "Why was moving Struts to Spring the hard part?"
+  - "In what order were changes shipped across applications?"
 ---
 
 Moving modules from Struts to Spring was the hard part of the migration, because the logic was divided across multiple applications. Shaahil read through the code to understand the codebase, then reached a conclusion about how to move each module.

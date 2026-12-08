@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.util.retry.Retry;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -29,15 +30,18 @@ public class ChatService {
     private final AiProperties properties;
     private final DailyModelCallCap dailyCap;
     private final ChatEventPublisher chatEvents;
+    private final FollowUps followUps;
 
     public ChatService(PreChatRouter router, PromptBuilder promptBuilder, AnswerStreamer answerStreamer,
-                       AiProperties properties, DailyModelCallCap dailyCap, ChatEventPublisher chatEvents) {
+                       AiProperties properties, DailyModelCallCap dailyCap, ChatEventPublisher chatEvents,
+                       FollowUps followUps) {
         this.router = router;
         this.promptBuilder = promptBuilder;
         this.answerStreamer = answerStreamer;
         this.properties = properties;
         this.dailyCap = dailyCap;
         this.chatEvents = chatEvents;
+        this.followUps = followUps;
     }
 
     /**
@@ -65,7 +69,7 @@ public class ChatService {
                 stats.bestScore, chunks.size(), keys);
         if (result.route() == Route.WELCOME || result.route() == Route.DECLINE_BELOW_FLOOR) {
             stats.outcome = result.route() == Route.WELCOME ? ChatOutcome.WELCOME : ChatOutcome.DECLINED;
-            return Flux.just(ChatEvent.token(result.replyText()), ChatEvent.done());
+            return events(List.of(ChatEvent.token(result.replyText())), followUps.starters(question));
         }
 
         if (!dailyCap.tryAcquire()) {
@@ -81,7 +85,18 @@ public class ChatService {
         String citations = keys.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining(","));
-        return tokens.concatWith(Flux.just(ChatEvent.citations(citations), ChatEvent.done()));
+        return tokens.concatWith(events(List.of(ChatEvent.citations(citations)),
+                followUps.after(question, keys)));
+    }
+
+    /** The events that end every reply: suggestions when there are any, then done. */
+    private static Flux<ChatEvent> events(List<ChatEvent> body, List<String> suggestions) {
+        List<ChatEvent> events = new ArrayList<>(body);
+        if (!suggestions.isEmpty()) {
+            events.add(ChatEvent.suggestions(suggestions));
+        }
+        events.add(ChatEvent.done());
+        return Flux.fromIterable(events);
     }
 
     /**

@@ -42,6 +42,27 @@ class KnowledgeFileParserTest {
     }
 
     @Test
+    void readsFollowUpQuestionsFromFrontMatter() {
+        KnowledgeDocument document = parser.parse("""
+                ---
+                section: skills
+                followUps:
+                  - "What are your main skills?"
+                  - "  Which databases do you use?  "
+                  - ""
+                ---
+                Body text.
+                """);
+
+        assertThat(document.followUps()).containsExactly("What are your main skills?", "Which databases do you use?");
+    }
+
+    @Test
+    void followUpsDefaultToEmpty() {
+        assertThat(parser.parse("---\nsection: skills\n---\nBody.").followUps()).isEmpty();
+    }
+
+    @Test
     void loadAllReturnsAllFixtureFiles() {
         assertThat(parser.loadAll("classpath*:knowledge-fixtures/*.md")).hasSize(5);
     }

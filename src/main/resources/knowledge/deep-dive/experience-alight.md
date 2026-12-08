@@ -15,6 +15,10 @@ skills:
   - Spring AI
   - Codex
 docVersion: 1
+followUps:
+  - "What did you work on at Alight?"
+  - "What Kafka work did you do at Alight?"
+  - "How big was your team at Alight?"
 ---
 
 At Alight, Shaahil worked in a team of about ten people on five or six of the platform's applications, including the three main ones, RI, MSS and SITE. He shipped changes across many releases. He delivered an end-to-end change that added race and ethnicity to user data and made it show up consistently in all three main applications.
