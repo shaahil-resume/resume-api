@@ -11,6 +11,9 @@ skills:
   - RabbitMQ
   - REST APIs
 docVersion: 1
+followUps:
+  - "How was the data quality platform at TCS designed?"
+  - "How did data reach the platform from around the world?"
 ---
 
 At Tata Consultancy Services, Shaahil worked on a global investment bank's real-time financial data quality and regulatory compliance platform, which included a data quality (DQ) dashboard. A platform of this kind monitors whether data is complete, accurate and on time, applies validation rules, reports and analyses data quality issues, and supports regulatory data aggregation and risk reporting.

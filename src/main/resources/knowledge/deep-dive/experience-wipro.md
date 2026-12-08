@@ -26,6 +26,10 @@ skills:
   - TDD
   - BDD
 docVersion: 1
+followUps:
+  - "What did you do at Wipro?"
+  - "How did you mentor engineers at Wipro?"
+  - "Which databases did you use at Wipro?"
 ---
 
 At Wipro, Shaahil worked as a Senior Full Stack Software Engineer on the Core Benefits Administration (CBA) platform, across React.js front-end components, Spring Boot back-end services, REST APIs, deployment and production engineering. He led the migration of legacy Struts and Wicket screens across multiple screens, reverse-engineering undocumented business logic and adding automated tests, while keeping production stable across 50+ enterprise clients. The Struts modules moved to Spring and the Wicket screens to React.js.

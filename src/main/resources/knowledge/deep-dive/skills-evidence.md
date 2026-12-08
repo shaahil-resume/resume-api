@@ -59,6 +59,9 @@ skills:
   - TDD
   - BDD
 docVersion: 1
+followUps:
+  - "Which technologies have you used at work?"
+  - "Which technologies have you used in personal projects?"
 ---
 
 Used at work: Java, Spring Boot, Spring Security, Microservices, REST APIs, Kafka, Hibernate, JPA, SQL, Oracle Database, Docker, AWS, CI/CD, Angular.js, Prometheus, Grafana, Selenium, React.js, TypeScript, Spring AI, LLM, RAG, OpenAI API, Vector Database, MCP Server, MCP Client, Prompt Engineering, MongoDB, PostgreSQL, GitHub Actions, Apache Struts, Apache Wicket, JUnit, JavaScript, Codex, pgvector, TDD, BDD, Mockito, Kubernetes, Microsoft SQL Server and Kore.ai. Spring AI, LLM, RAG, OpenAI API, prompt engineering, vector database work, MCP and Codex use included proof of concept and day-to-day development work at Alight. Kubernetes was the deployment platform for the Core Benefits Administration applications.

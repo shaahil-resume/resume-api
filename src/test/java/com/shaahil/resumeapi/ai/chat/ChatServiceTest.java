@@ -344,6 +344,66 @@ class ChatServiceTest {
                 event -> assertThat(event.toString()).doesNotContain("secret question"));
     }
 
+    @Test
+    void answerEndsWithSuggestionsFromTheChunksUsedThenDone() {
+        FollowUps followUps = new FollowUps(Map.of(
+                "experience:wipro:engineer:0", List.of("What did you do at Wipro?", "How did you mentor people?")),
+                List.of("Start one?"));
+        SearchOutcome outcome = new SearchOutcome(true, 0.9, List.of(
+                new RetrievedChunk("one", "experience:wipro:engineer:0", "one", 0.9, Map.of())));
+
+        List<ChatEvent> events = serviceWith(outcome, (system, user) -> Flux.just("ok"), followUps)
+                .answer("What did he build?").collectList().block();
+
+        assertThat(events).extracting(ChatEvent::type).containsExactly("token", "citations", "suggestions", "done");
+        assertThat(events.get(2).data())
+                .isEqualTo("[\"What did you do at Wipro?\",\"How did you mentor people?\"]");
+    }
+
+    @Test
+    void answerWithoutFollowUpsOffersStarters() {
+        FollowUps followUps = new FollowUps(Map.of(), List.of("Start one?", "Start two?"));
+
+        List<ChatEvent> events = serviceWith(answerOutcome(), (system, user) -> Flux.just("ok"), followUps)
+                .answer("What did he build?").collectList().block();
+
+        assertThat(events).extracting(ChatEvent::type).containsExactly("token", "citations", "suggestions", "done");
+        assertThat(events.get(2).data()).isEqualTo("[\"Start one?\",\"Start two?\"]");
+    }
+
+    @Test
+    void welcomeAndDeclineOfferStartersBeforeDone() {
+        FollowUps followUps = new FollowUps(Map.of(), List.of("Start one?", "Start two?"));
+        AnswerStreamer streamer = (system, user) -> Flux.just("unexpected");
+        SearchOutcome below = new SearchOutcome(false, 0.1, List.of());
+
+        List<ChatEvent> welcome = serviceWith(below, streamer, followUps).answer("hi").collectList().block();
+        List<ChatEvent> declined = serviceWith(below, streamer, followUps)
+                .answer("what is the weather").collectList().block();
+
+        assertThat(welcome).extracting(ChatEvent::type).containsExactly("token", "suggestions", "done");
+        assertThat(declined).extracting(ChatEvent::type).containsExactly("token", "suggestions", "done");
+        assertThat(declined.get(1).data()).isEqualTo("[\"Start one?\",\"Start two?\"]");
+    }
+
+    @Test
+    void fallbackAndDailyCapOfferNoSuggestions() {
+        FollowUps followUps = new FollowUps(Map.of(), List.of("Start one?"));
+        AnswerStreamer failing = (system, user) -> Flux.error(new IllegalStateException("boom"));
+
+        List<ChatEvent> fallback = service(searchStub(answerOutcome()), failing,
+                fastChat(1, Duration.ofSeconds(5)), unlimitedCap(), new ArrayList<>(), followUps)
+                .answer("What did he build?").collectList().block();
+        DailyModelCallCap exhausted = new DailyModelCallCap(new AiLimitsProperties(10, 60, 1), Clock.systemUTC());
+        exhausted.tryAcquire();
+        List<ChatEvent> capped = service(searchStub(answerOutcome()), (system, user) -> Flux.just("ok"),
+                null, exhausted, new ArrayList<>(), followUps)
+                .answer("What did he build?").collectList().block();
+
+        assertThat(fallback).extracting(ChatEvent::type).containsExactly("token", "done");
+        assertThat(capped).extracting(ChatEvent::type).containsExactly("token", "done");
+    }
+
     private static SearchOutcome answerOutcome() {
         return new SearchOutcome(true, 0.9, List.of(
                 new RetrievedChunk("one", "experience:wipro:engineer:0", "one", 0.9, Map.of())));
@@ -372,14 +432,21 @@ class ChatServiceTest {
 
     private static ChatService service(SearchOutcome outcome, AnswerStreamer streamer, AiProperties.Chat chat,
                                        DailyModelCallCap cap, List<ChatCompleted> sink) {
-        SearchService searchService = new SearchService(null,
+        return service(searchStub(outcome), streamer, chat, cap, sink, FollowUps.none());
+    }
+
+    private static ChatService serviceWith(SearchOutcome outcome, AnswerStreamer streamer, FollowUps followUps) {
+        return service(searchStub(outcome), streamer, null, unlimitedCap(), new ArrayList<>(), followUps);
+    }
+
+    private static SearchService searchStub(SearchOutcome outcome) {
+        return new SearchService(null,
                 new AiProperties(new AiProperties.Retrieval(0.0, 0.0, 10, 5), null, null)) {
             @Override
             public SearchOutcome search(String question) {
                 return outcome;
             }
         };
-        return service(searchService, streamer, chat, cap, sink);
     }
 
     private static ChatService service(SearchService searchService, AnswerStreamer streamer,
@@ -390,6 +457,12 @@ class ChatServiceTest {
     private static ChatService service(SearchService searchService, AnswerStreamer streamer,
                                        AiProperties.Chat chat, DailyModelCallCap cap,
                                        List<ChatCompleted> sink) {
+        return service(searchService, streamer, chat, cap, sink, FollowUps.none());
+    }
+
+    private static ChatService service(SearchService searchService, AnswerStreamer streamer,
+                                       AiProperties.Chat chat, DailyModelCallCap cap,
+                                       List<ChatCompleted> sink, FollowUps followUps) {
         PreChatRouter router = new PreChatRouter(searchService);
         AiProperties properties = new AiProperties(null, chat, null);
         PromptBuilder promptBuilder = new PromptBuilder(
@@ -397,6 +470,6 @@ class ChatServiceTest {
                 new AiProperties(null, null, null));
         ChatEventPublisher chatEvents = new ChatEventPublisher(
                 event -> sink.add((ChatCompleted) event), properties, Clock.systemUTC());
-        return new ChatService(router, promptBuilder, streamer, properties, cap, chatEvents);
+        return new ChatService(router, promptBuilder, streamer, properties, cap, chatEvents, followUps);
     }
 }

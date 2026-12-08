@@ -17,6 +17,9 @@ skills:
   - RabbitMQ
   - Kore.ai
 docVersion: 1
+followUps:
+  - "What did you build at Tata Consultancy Services?"
+  - "How did you improve test coverage at TCS?"
 ---
 
 At Tata Consultancy Services, Shaahil worked as a Systems Engineer on a global investment bank's real-time financial data quality and regulatory compliance platform. He built 5+ Angular.js modules and 50+ REST APIs using Java, Spring Boot and Oracle SQL, deployed on AWS, which reduced manual processing time by 25%. Data files arrived through RabbitMQ from locations across the world, and the REST APIs kept the data secure and easy to access for the many teams that depended on the platform.

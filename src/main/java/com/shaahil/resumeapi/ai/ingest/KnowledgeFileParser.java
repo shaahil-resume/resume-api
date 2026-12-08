@@ -73,6 +73,9 @@ public class KnowledgeFileParser {
         List<String> skills = metadata.get("skills") instanceof List<?> values
                 ? values.stream().map(String::valueOf).toList()
                 : List.of();
+        List<String> followUps = metadata.get("followUps") instanceof List<?> values
+                ? values.stream().map(String::valueOf).map(String::trim).filter(value -> !value.isEmpty()).toList()
+                : List.of();
         String body = String.join("\n", List.of(lines).subList(closingDelimiter + 1, lines.length)).trim();
 
         return new KnowledgeDocument(
@@ -83,7 +86,8 @@ public class KnowledgeFileParser {
                 value(metadata, "endDate"),
                 skills,
                 value(metadata, "docVersion"),
-                body
+                body,
+                followUps
         );
     }
 

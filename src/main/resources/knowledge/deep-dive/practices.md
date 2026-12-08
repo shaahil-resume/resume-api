@@ -16,6 +16,9 @@ skills:
   - Spring Boot
   - Microservices
 docVersion: 1
+followUps:
+  - "How do you approach code reviews and mentoring?"
+  - "Which release strategies have you used?"
 ---
 
 Shaahil reviews code and gives feedback to teammates. He takes part in design and architecture decisions, leads code reviews, and influences technical direction beyond the immediate team. He mentors 3 to 5 engineers across roles and practises test-driven and behaviour-driven development.
