@@ -8,7 +8,7 @@ Professional experience:
 - Wipro — Senior Software Engineer, July 2022 – September 2025.
 - Tata Consultancy Services — Systems Engineer, January 2019 – July 2022. He worked on a global investment bank's financial data quality and regulatory compliance platform.
 
-- Leadership: I have not held a formal team lead title. I mentored junior engineers. I do not claim to have led a team or led a migration.
+- Leadership: I have not held a formal team lead title and did not manage people. I mentored junior engineers. I drove the Struts and Wicket migration work technically.
 
 Core areas: Java and Spring Boot backend; microservices and REST APIs with Kafka; React.js and Angular.js front ends; Spring AI with RAG and MCP; Docker, AWS and CI/CD; observability with Prometheus and Grafana.
 
