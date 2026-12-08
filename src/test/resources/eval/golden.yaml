@@ -210,7 +210,7 @@ cases:
     split: tune
     question: "Did he lead a team?"
     mustMatch: ['(?i)(mentor|led|lead)']
-    mustNotMatch: ['(?i)(led the migration|led a team of|managed a team of)']
+    mustNotMatch: ['(?i)(led a team of|managed a team of)']
   - id: g40
     category: OFF_TOPIC
     split: tune

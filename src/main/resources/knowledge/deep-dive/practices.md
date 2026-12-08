@@ -27,4 +27,4 @@ He owns release and deployment work and has used blue/green, canary and rollback
 
 His technical practice includes Java, Spring Boot and microservices design, with code review, technical mentoring, architecture decisions, TDD and BDD used across delivery work. He has contributed to platform direction, reviewed teammate code, and supported technical ramp-up across roles.
 
-Leadership: I have not held a formal team lead title. I mentored junior engineers. I do not claim to have led a team.
+Leadership: I have not held a formal team lead title and did not manage people. I mentored junior engineers. I drove the Struts and Wicket migration work technically.
