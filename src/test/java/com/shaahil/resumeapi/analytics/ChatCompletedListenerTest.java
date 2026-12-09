@@ -21,7 +21,7 @@ class ChatCompletedListenerTest {
             new CostEstimator(new AnalyticsPricingProperties(null, null)));
 
     private static ChatCompleted event(ChatOutcome outcome) {
-        return new ChatCompleted(Instant.parse("2026-11-24T01:00:00Z"), outcome, 0.42, 5, 1250, 1, "v5", 2000, 500);
+        return new ChatCompleted(Instant.parse("2026-11-24T01:00:00Z"), outcome, 0.42, 5, 1250, 1, "v5", 2000, 500, "gpt-6-luna");
     }
 
     @Test
@@ -38,6 +38,7 @@ class ChatCompletedListenerTest {
         assertThat(row.getLatencyMs()).isEqualTo(1250);
         assertThat(row.getRetries()).isEqualTo(1);
         assertThat(row.getPromptVersion()).isEqualTo("v5");
+        assertThat(row.getModel()).isEqualTo("gpt-6-luna");
         assertThat(row.getPromptTokens()).isEqualTo(2000);
         assertThat(row.getCompletionTokens()).isEqualTo(500);
         // (2000 x 0.15 + 500 x 0.60) / 1,000,000
@@ -54,7 +55,7 @@ class ChatCompletedListenerTest {
     @Test
     void costIsLeftEmptyWhenTheProviderReportedNoTokens() {
         listener.on(new ChatCompleted(Instant.parse("2026-11-24T01:00:00Z"), ChatOutcome.DECLINED,
-                0.05, 0, 40, 0, "v5", null, null));
+                0.05, 0, 40, 0, "v5", null, null, "gpt-6-luna"));
 
         ArgumentCaptor<ChatRequestLog> saved = ArgumentCaptor.forClass(ChatRequestLog.class);
         verify(repository).save(saved.capture());

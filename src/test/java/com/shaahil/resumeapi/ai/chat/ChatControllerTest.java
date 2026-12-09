@@ -33,7 +33,8 @@ class ChatControllerTest {
         validator.afterPropertiesSet();
         rateLimiter = new VisitorRateLimiter(new AiLimitsProperties(1, 60, 500), Clock.systemUTC());
         mockMvc = MockMvcBuilders.standaloneSetup(new ChatController(null, rateLimiter,
-                new ChatEventPublisher(published::add, new AiProperties(null, null, null), Clock.systemUTC())))
+                new ChatEventPublisher(published::add, new AiProperties(null, null, null), Clock.systemUTC(),
+                        "test-model")))
                 .setValidator(validator)
                 .build();
     }

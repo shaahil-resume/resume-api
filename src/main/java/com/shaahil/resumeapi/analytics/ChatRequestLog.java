@@ -59,6 +59,9 @@ public class ChatRequestLog {
     @Column(precision = 12, scale = 6)
     private BigDecimal estimatedCostUsd;
 
+    @Column(length = 60)
+    private String model;
+
     static ChatRequestLog from(ChatCompleted event, BigDecimal estimatedCostUsd) {
         ChatRequestLog log = new ChatRequestLog();
         log.occurredAt = event.occurredAt();
@@ -71,6 +74,7 @@ public class ChatRequestLog {
         log.promptTokens = event.promptTokens();
         log.completionTokens = event.completionTokens();
         log.estimatedCostUsd = estimatedCostUsd;
+        log.model = event.model();
         return log;
     }
 }

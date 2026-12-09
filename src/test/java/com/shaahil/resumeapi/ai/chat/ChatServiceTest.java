@@ -469,7 +469,7 @@ class ChatServiceTest {
                 new QuickFactsProvider(new ByteArrayResource("facts".getBytes(StandardCharsets.UTF_8))),
                 new AiProperties(null, null, null));
         ChatEventPublisher chatEvents = new ChatEventPublisher(
-                event -> sink.add((ChatCompleted) event), properties, Clock.systemUTC());
+                event -> sink.add((ChatCompleted) event), properties, Clock.systemUTC(), "test-model");
         return new ChatService(router, promptBuilder, streamer, properties, cap, chatEvents, followUps);
     }
 }

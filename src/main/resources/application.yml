@@ -22,6 +22,8 @@ analytics:
   pricing: # US dollars per 1M tokens; gpt-6-luna list prices (gpt-4o-mini was 0.15 / 0.60), update when the chat model changes.
     input-per-million-tokens: 0.10
     output-per-million-tokens: 0.50
+  retention:
+    days: 90 # chat_requests rows older than this are deleted daily at 03:30
 
 clients:
   postman:
