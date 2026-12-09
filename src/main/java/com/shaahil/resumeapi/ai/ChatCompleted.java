@@ -15,8 +15,9 @@ import java.time.Instant;
  * @param promptVersion prompt version in use
  * @param promptTokens  tokens the model counted in the prompt, null when not reported
  * @param completionTokens tokens the model counted in the reply, null when not reported
+ * @param model         chat model that served the request, so cost history survives a model switch
  */
 public record ChatCompleted(Instant occurredAt, ChatOutcome outcome, double bestScore, int chunksKept,
                             long latencyMs, int retries, String promptVersion,
-                            Integer promptTokens, Integer completionTokens) {
+                            Integer promptTokens, Integer completionTokens, String model) {
 }
