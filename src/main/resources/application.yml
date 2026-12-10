@@ -78,10 +78,6 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
-logging:
-  level:
-    org.springframework.security.oauth2.server.authorization: TRACE
-
   jpa:
     hibernate:
       ddl-auto: validate
@@ -95,3 +91,6 @@ logging:
     baseline-on-migrate: true
     baseline-version: 0
 
+logging:
+  level:
+    org.springframework.security.oauth2.server.authorization: TRACE
