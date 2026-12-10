@@ -10,6 +10,16 @@ public record KnowledgeDocument(
         String endDate,
         List<String> skills,
         String docVersion,
-        String body
+        String body,
+        List<String> followUps
 ) {
+
+    public KnowledgeDocument {
+        followUps = followUps == null ? List.of() : List.copyOf(followUps);
+    }
+
+    public KnowledgeDocument(String section, String company, String role, String startDate, String endDate,
+                             List<String> skills, String docVersion, String body) {
+        this(section, company, role, startDate, endDate, skills, docVersion, body, List.of());
+    }
 }

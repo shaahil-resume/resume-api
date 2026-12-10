@@ -7,7 +7,23 @@ auth:
 ai:
   ingest:
     on-startup: false # Enable explicitly to ingest knowledge files at startup.
+  retrieval:
+    floor: 0.10
+    threshold: 0.10
+  chat:
+    reasoning-effort: none # gpt-6-luna reasons by default; none keeps temperature valid and the whole budget for the answer. Remove for gpt-4o-mini.
+  limits:
+    per-minute: 10
+    per-hour: 60
+    daily-model-calls: 500
 
+
+analytics:
+  pricing: # US dollars per 1M tokens; gpt-6-luna list prices (gpt-4o-mini was 0.15 / 0.60), update when the chat model changes.
+    input-per-million-tokens: 0.10
+    output-per-million-tokens: 0.50
+  retention:
+    days: 90 # chat_requests rows older than this are deleted daily at 03:30
 
 clients:
   postman:
@@ -29,7 +45,8 @@ spring:
     openai:
       api-key: ${OPENAI_API_KEY}
       chat:
-        model: gpt-4o-mini
+        model: gpt-6-luna
+        stream-usage: true # Adds a final stream chunk with token counts, used for cost tracking.
       embedding:
         model: text-embedding-3-small
     vectorstore:
@@ -51,16 +68,15 @@ spring:
           google:
             client-id: ${GOOGLE_CLIENT_ID:dummy-client-id}
             client-secret: ${GOOGLE_CLIENT_SECRET:dummy-client-secret}
+  threads:
+    virtual:
+      enabled: true
 
   datasource:
     url: jdbc:postgresql://localhost:5433/resume_db
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
-
-logging:
-  level:
-    org.springframework.security.oauth2.server.authorization: TRACE
 
   jpa:
     hibernate:
@@ -75,3 +91,6 @@ logging:
     baseline-on-migrate: true
     baseline-version: 0
 
+logging:
+  level:
+    org.springframework.security.oauth2.server.authorization: TRACE
