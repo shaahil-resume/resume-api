@@ -6,7 +6,7 @@ auth:
 
 ai:
   ingest:
-    on-startup: false # Enable explicitly to ingest knowledge files at startup.
+    on-startup: ${AI_INGEST_ON_STARTUP:false}
   retrieval:
     floor: 0.10
     threshold: 0.10
